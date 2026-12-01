@@ -3,35 +3,34 @@ import java.util.Scanner;
 public class Main {
     public static final int MAX_NUM = 100;
 
-    public static int n;
-    public static int m;
-    public static int q;
+    public static int n, m, q;
     public static int[][] a = new int[MAX_NUM][MAX_NUM];
 
     public static void rotate(int r, char d) {
         int t = d == 'L' ? 1 : m - 1;
 
         int[] res = new int[m];
-        for(int i = 0; i < m; i++) res[(i + t) % m] = a[r][i];
-        a[r] = res;
+        for (int i = 0; i < m; i++) res[(i + t) % m] = a[r][i];
+        for (int i = 0; i < m; i++) a[r][i] = res[i];
     }
 
-    public static boolean canSpreadUp(int r) {
-        if(r == 0) return false;
-
-        for(int i = 0; i < m; i++) {
-            if(a[r][i] == a[r-1][i]) return true;
-        }
+    public static boolean canSpread(int r1, int r2) {
+        if (r2 < 0 || r2 >= n) return false;
+        for (int i = 0; i < m; i++)
+            if (a[r1][i] == a[r2][i]) return true;
         return false;
     }
 
-        public static boolean canSpreadDown(int r) {
-        if(r == n - 1) return false;
+    public static char flip(char d) {
+        return d == 'L' ? 'R' : 'L';
+    }
 
-        for(int i = 0; i < m; i++) {
-            if(a[r][i] == a[r+1][i]) return true;
+    public static void propagate(int r, char d, int dir) {
+        while (canSpread(r, r + dir)) {
+            r += dir;
+            d = flip(d);
+            rotate(r, d);
         }
-        return false;
     }
 
     public static void main(String[] args) {
@@ -49,28 +48,13 @@ public class Main {
             char d = sc.next().charAt(0);
 
             rotate(r, d);
-
-            int prevR = r;
-            char prevD = d;
-            while(canSpreadDown(prevR)) {
-                prevR++;
-                prevD = prevD == 'L' ? 'R' : 'L';
-                rotate(prevR, prevD);
-            }
-
-            prevR = r;
-            prevD = d;
-            while(canSpreadUp(prevR)) {
-                prevR--;
-                prevD = prevD == 'L' ? 'R' : 'L';
-                rotate(prevR, prevD);
-            }
+            propagate(r, d, 1);
+            propagate(r, d, -1);
         }
 
-        for(int i = 0; i < n; i++) {
-            for(int j = 0; j < m; j++) {
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++)
                 System.out.print(a[i][j] + " ");
-            }
             System.out.println();
         }
     }
